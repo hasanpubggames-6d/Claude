@@ -12,4 +12,12 @@
     <string name="profile_saved">Profile saved</string>
     <string name="selected">Selected: %1$s</string>
     <string name="no_profile">No profile selected</string>
+    <string name="saved_profiles">Saved profiles</string>
+    <string name="delete_profile">Delete selected profile</string>
+    <string name="profile_selected">Selected profile: %1$s</string>
+    <string name="profile_deleted">Profile deleted</string>
+    <string name="profile_not_found">No saved profile</string>
+    <string name="overlay_started">Overlay started</string>
+    <string name="overlay_stopped">Overlay stopped</string>
+    <string name="overlay_no_profile">Select a game profile first</string>
 </resources>
