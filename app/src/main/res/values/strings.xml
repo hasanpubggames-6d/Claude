@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Smooth Control</string>
+    <string name="accessibility_service_description">Smooth Control touch injection service</string>
+    <string name="connection_status">Controller: %1$s</string>
+</resources>
