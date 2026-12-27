@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Smooth Control</string>
+    <string name="accessibility_service_description">Smooth Control touch injection service</string>
+    <string name="connection_status">Controller: %1$s</string>
+
+    <string name="grant_overlay_permission">Grant Overlay Permission</string>
+    <string name="enable_accessibility">Enable Accessibility Service</string>
+    <string name="start_overlay">Start Overlay</string>
+    <string name="select_game_app">Select Game App</string>
+    <string name="save_game_profile">Save Selected Game Profile</string>
+    <string name="select_first">Select an app first</string>
+    <string name="profile_saved">Profile saved</string>
+    <string name="selected">Selected: %1$s</string>
+    <string name="no_profile">No profile selected</string>
+</resources>

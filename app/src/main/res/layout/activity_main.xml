@@ -3,20 +3,23 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="16dp"
+    android:background="?attr/colorSurface">
 
     <TextView
         android:id="@+id/statusText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Controller: None"
-        android:textSize="18sp" />
+        android:text="@string/connection_status"
+        android:textSize="18sp"
+        android:textColor="?attr/colorOnSurface"
+        android:paddingBottom="12dp" />
 
-    <Button android:id="@+id/btnOverlayPermission" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Grant Overlay Permission" />
-    <Button android:id="@+id/btnAccessibility" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Enable Accessibility Service" />
-    <Button android:id="@+id/btnStartOverlay" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Start Overlay" />
+    <Button android:id="@+id/btnOverlayPermission" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/grant_overlay_permission" />
+    <Button android:id="@+id/btnAccessibility" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/enable_accessibility" />
+    <Button android:id="@+id/btnStartOverlay" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/start_overlay" />
 
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Select Game App" android:paddingTop="12dp" />
-    <ListView android:id="@+id/appList" android:layout_width="match_parent" android:layout_height="200dp" />
-    <Button android:id="@+id/btnSaveProfile" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Save Selected Game Profile" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/select_game_app" android:paddingTop="16dp" android:textColor="?attr/colorOnSurface" />
+    <ListView android:id="@+id/appList" android:layout_width="match_parent" android:layout_height="200dp" android:layout_marginTop="8dp" />
+    <Button android:id="@+id/btnSaveProfile" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/save_game_profile" />
 </LinearLayout>

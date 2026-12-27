@@ -1,5 +1,15 @@
 <resources>
-    <string name="app_name">Smooth Control</string>
-    <string name="accessibility_service_description">Smooth Control touch injection service</string>
-    <string name="connection_status">Controller: %1$s</string>
+    <string name="app_name">سمايول كونتول</string>
+    <string name="accessibility_service_description">خدمة حقن اللمس لـ سمايول كونتول</string>
+    <string name="connection_status">الجهاز: %1$s</string>
+
+    <string name="grant_overlay_permission">منح صلاحية العرض فوق التطبيقات</string>
+    <string name="enable_accessibility">تفعيل خدمة إمكانية الوصول</string>
+    <string name="start_overlay">بدء طبقة التحكم</string>
+    <string name="select_game_app">اختر تطبيق اللعبة</string>
+    <string name="save_game_profile">حفظ ملف اللعبة</string>
+    <string name="select_first">اختر تطبيقاً أولاً</string>
+    <string name="profile_saved">تم حفظ الملف</string>
+    <string name="selected">تم الاختيار: %1$s</string>
+    <string name="no_profile">لا يوجد ملف محدد</string>
 </resources>

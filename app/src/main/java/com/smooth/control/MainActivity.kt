@@ -44,14 +44,14 @@ class MainActivity : AppCompatActivity() {
         list.onItemClickListener = AdapterView.OnItemClickListener { _, _, pos, _ ->
             selectedPkg = apps[pos].packageName
             selectedName = names[pos]
-            Toast.makeText(this, "Selected: ${names[pos]}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.selected, names[pos]), Toast.LENGTH_SHORT).show()
         }
 
         findViewById<Button>(R.id.btnSaveProfile).setOnClickListener {
             val pkg = selectedPkg
             val name = selectedName
             if (pkg == null || name == null) {
-                Toast.makeText(this, "Select an app first", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.select_first, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             val profile = GameProfile(name, pkg, listOf(
@@ -62,7 +62,7 @@ class MainActivity : AppCompatActivity() {
             ))
             ProfileStore.save(this, profile)
             ProfileStore.select(this, profile.name)
-            Toast.makeText(this, "Profile saved", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show()
         }
 
         updateControllerStatus()

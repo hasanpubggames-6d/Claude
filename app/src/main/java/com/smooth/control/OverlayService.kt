@@ -20,11 +20,18 @@ class OverlayService : Service() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val profile = ProfileStore.selected(this)
         if (profile == null) {
-            Toast.makeText(this, "No profile selected", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.no_profile, Toast.LENGTH_SHORT).show()
             return
         }
         profile.buttons.forEach { b ->
-            val btn = Button(this).apply { text = b.label }
+            val label = when (b.keyCode) {
+                android.view.KeyEvent.KEYCODE_BUTTON_A -> "مسطرة"
+                android.view.KeyEvent.KEYCODE_BUTTON_B -> "دائرة"
+                android.view.KeyEvent.KEYCODE_BUTTON_X -> "مربع"
+                android.view.KeyEvent.KEYCODE_BUTTON_Y -> "مثلث"
+                else -> b.label
+            }
+            val btn = Button(this).apply { text = label }
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
