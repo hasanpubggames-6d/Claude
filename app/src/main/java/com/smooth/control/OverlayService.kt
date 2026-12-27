@@ -9,50 +9,44 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.Toast
 
 class OverlayService : Service() {
     private lateinit var wm: WindowManager
-    private var overlayView: View? = null
+    private val views = mutableListOf<View>()
 
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
-        val btn = Button(this).apply { text = "SC" }
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT
-        ).apply { gravity = Gravity.TOP or Gravity.START; x = 100; y = 100 }
-        overlayView = btn
-        wm.addView(btn, params)
-
-        btn.setOnTouchListener(object : View.OnTouchListener {
-            var initialX = 0; var initialY = 0; var touchX = 0f; var touchY = 0f
-            override fun onTouch(v: View, event: MotionEvent): Boolean {
-                when (event.action) {
-                    MotionEvent.ACTION_DOWN -> {
-                        initialX = params.x; initialY = params.y
-                        touchX = event.rawX; touchY = event.rawY
-                        return true
-                    }
-                    MotionEvent.ACTION_MOVE -> {
-                        params.x = initialX + (event.rawX - touchX).toInt()
-                        params.y = initialY + (event.rawY - touchY).toInt()
-                        wm.updateViewLayout(btn, params)
-                        return true
-                    }
-                }
-                return false
+        val profile = ProfileStore.selected(this)
+        if (profile == null) {
+            Toast.makeText(this, "No profile selected", Toast.LENGTH_SHORT).show()
+            return
+        }
+        profile.buttons.forEach { b ->
+            val btn = Button(this).apply { text = b.label }
+            val params = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT
+            ).apply { gravity = Gravity.TOP or Gravity.START; x = b.x; y = b.y }
+            wm.addView(btn, params)
+            views.add(btn)
+            btn.setOnTouchListener { v, event ->
+                if (event.action == MotionEvent.ACTION_DOWN) {
+                    SmoothAccessibilityService.instance?.tap(b.x.toFloat(), b.y.toFloat())
+                    true
+                } else false
             }
-        })
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
-        overlayView?.let { wm.removeView(it) }
+        views.forEach { wm.removeView(it) }
         super.onDestroy()
     }
 }
