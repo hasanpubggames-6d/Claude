@@ -17,6 +17,9 @@ jobs:
           java-version: 17
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          package-names: 'platform-tools,platforms;android-34,build-tools;34.0.0'
+          accept-android-sdk-licenses: true
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug
       - name: Upload APK
