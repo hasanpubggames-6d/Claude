@@ -20,7 +20,7 @@ class OverlayService : Service() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val profile = ProfileStore.selected(this)
         if (profile == null) {
-            Toast.makeText(this, R.string.no_profile, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.overlay_no_profile, Toast.LENGTH_SHORT).show()
             return
         }
         profile.buttons.forEach { b ->

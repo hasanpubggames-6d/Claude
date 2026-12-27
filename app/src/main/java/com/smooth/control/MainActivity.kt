@@ -137,7 +137,7 @@ class MainActivity : AppCompatActivity() {
         updateControllerStatus()
     }
 
-    private inner class ServiceConnection : ServiceConnection {
+    private inner class OverlayConnection : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) { overlayBound = true }
         override fun onServiceDisconnected(name: ComponentName?) { overlayBound = false }
     }
