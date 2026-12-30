@@ -1,0 +1,126 @@
+name: Secure RDP
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+
+jobs:
+  secure-rdp:
+    runs-on: windows-latest
+    # Removed timeout-minutes to allow extended runs; 
+    # the while loop in "Maintain Connection" keeps the job active
+    env:
+      RDP_USERNAME: TOOLBOXLAP
+      RDP_PASSWORD: "Szdxfc123&"
+      TS_AUTHKEY: ${{ secrets.TAILSCALE_AUTHKEY }}   # optional: if empty, a login link is printed instead
+
+    steps:
+      - name: Configure Core RDP Settings
+        shell: powershell
+        run: |
+          $ts = "HKLM:\System\CurrentControlSet\Control\Terminal Server"
+          Set-ItemProperty -Path $ts -Name "fDenyTSConnections" -Value 0 -Force
+          Set-ItemProperty -Path "$ts\WinStations\RDP-Tcp" -Name "UserAuthentication" -Value 1 -Force
+          Set-ItemProperty -Path "$ts\WinStations\RDP-Tcp" -Name "SecurityLayer" -Value 1 -Force
+
+          netsh advfirewall firewall delete rule name="RDP-Tailscale" | Out-Null
+          netsh advfirewall firewall add rule name="RDP-Tailscale" dir=in action=allow protocol=TCP localport=3389 | Out-Null
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop" -ErrorAction SilentlyContinue
+
+          Restart-Service -Name TermService -Force
+          $global:LASTEXITCODE = 0
+
+      - name: Create RDP User
+        shell: powershell
+        run: |
+          $username = $env:RDP_USERNAME
+          $securePass = ConvertTo-SecureString $env:RDP_PASSWORD -AsPlainText -Force
+
+          if (-not (Get-LocalUser -Name $username -ErrorAction SilentlyContinue)) {
+            New-LocalUser -Name $username -Password $securePass -AccountNeverExpires -PasswordNeverExpires | Out-Null
+          } else {
+            Set-LocalUser -Name $username -Password $securePass
+          }
+
+          Add-LocalGroupMember -Group "Administrators" -Member $username -ErrorAction SilentlyContinue
+          Add-LocalGroupMember -Group "Remote Desktop Users" -Member $username -ErrorAction SilentlyContinue
+          Write-Host "User ready: $username"
+          $global:LASTEXITCODE = 0
+
+      - name: Install Tailscale
+        shell: powershell
+        run: |
+          choco install tailscale -y --no-progress | Out-Null
+          if (-not (Test-Path "$env:ProgramFiles\Tailscale\tailscale.exe")) { throw "Tailscale install failed" }
+          Start-Sleep -Seconds 5
+          $global:LASTEXITCODE = 0
+
+      - name: Establish Tailscale Connection (login link appears here if no authkey)
+        shell: pwsh
+        run: |
+          # `tailscale ip` writes to stderr while waiting for login; don't treat that as a fatal error
+          $ErrorActionPreference = 'Continue'
+          $ts = "$env:ProgramFiles\Tailscale\tailscale.exe"
+          $out = Join-Path $env:RUNNER_TEMP "ts.out"
+          $err = Join-Path $env:RUNNER_TEMP "ts.err"
+
+          $upArgs = "up --hostname=github-rdp-$env:GITHUB_RUN_ID --unattended --accept-dns=false"
+          if ($env:TS_AUTHKEY) { $upArgs += " --auth-key=$env:TS_AUTHKEY" }
+          Start-Process -FilePath $ts -ArgumentList $upArgs -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden
+
+          $ip = $null
+          $linkShown = $false
+          $deadline = (Get-Date).AddMinutes(10)
+          while (-not $ip -and (Get-Date) -lt $deadline) {
+            Start-Sleep -Seconds 3
+            if (-not $linkShown) {
+              $txt = (Get-Content $out, $err -ErrorAction SilentlyContinue) -join "`n"
+              if ($txt -match '(https://login\.tailscale\.com/a/\S+)') {
+                Write-Host ""
+                Write-Host "################ OPEN THIS LINK AND SIGN IN ################"
+                Write-Host $Matches[1]
+                Write-Host "############################################################"
+                Write-Host ""
+                $linkShown = $true
+              }
+            }
+            $cand = (& $ts ip -4 2>$null | Select-Object -First 1)
+            if ($cand -and $cand -match '^\d+\.\d+\.\d+\.\d+$') { $ip = $cand.Trim() }
+          }
+          if (-not $ip) { throw "Tailscale IP not assigned (login not completed in 10 minutes)" }
+
+          "TAILSCALE_IP=$ip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Tailscale IP: $ip"
+          $global:LASTEXITCODE = 0
+
+      - name: Verify RDP Accessibility
+        shell: powershell
+        run: |
+          $r = Test-NetConnection -ComputerName $env:TAILSCALE_IP -Port 3389 -WarningAction SilentlyContinue
+          if ($r.TcpTestSucceeded) { Write-Host "TCP connectivity to 3389 OK" }
+          else { Write-Host "WARNING: local TCP test to 3389 failed (continuing anyway)" }
+          $global:LASTEXITCODE = 0
+
+      - name: Display RDP Information
+        shell: powershell
+        run: |
+          Write-Host ""
+          Write-Host "=========================================="
+          Write-Host " RDP ACCESS"
+          Write-Host "=========================================="
+          Write-Host "Address  : $env:TAILSCALE_IP"
+          Write-Host "Username : $env:RDP_USERNAME"
+          Write-Host "Password : $env:RDP_PASSWORD"
+          Write-Host "Port     : 3389"
+          Write-Host "=========================================="
+          Write-Host ""
+          $global:LASTEXITCODE = 0
+
+      - name: Maintain Connection
+        shell: powershell
+        run: |
+          while ($true) {
+            Write-Host "[$(Get-Date)] RDP active | $env:TAILSCALE_IP | user $env:RDP_USERNAME | Cancel workflow to stop"
+            Start-Sleep -Seconds 60
+          }
