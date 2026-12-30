@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">سمايول كونتول</string>
+    <string name="accessibility_service_description">خدمة حقن اللمس لـ سمايول كونتول</string>
+    <string name="connection_status">الجهاز: %1$s</string>
+
+    <string name="grant_overlay_permission">منح صلاحية العرض فوق التطبيقات</string>
+    <string name="enable_accessibility">تفعيل خدمة إمكانية الوصول</string>
+    <string name="start_overlay">بدء طبقة التحكم</string>
+    <string name="select_game_app">اختر تطبيق اللعبة</string>
+    <string name="save_game_profile">حفظ ملف اللعبة</string>
+    <string name="select_first">اختر تطبيقاً أولاً</string>
+    <string name="profile_saved">تم حفظ الملف</string>
+    <string name="selected">تم الاختيار: %1$s</string>
+    <string name="saved_profiles">ملفات محفوظة</string>
+    <string name="delete_profile">حذف الملف المحدد</string>
+    <string name="profile_selected">تم اختيار الملف: %1$s</string>
+    <string name="profile_deleted">تم حذف الملف</string>
+    <string name="profile_not_found">لا يوجد ملف محفوظ</string>
+    <string name="overlay_started">تم بدء طبقة التحكم</string>
+    <string name="overlay_stopped">تم إيقاف طبقة التحكم</string>
+    <string name="overlay_no_profile">اختر ملف لعبة أولاً</string>
+</resources>
